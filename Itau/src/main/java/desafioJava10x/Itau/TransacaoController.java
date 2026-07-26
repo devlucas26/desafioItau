@@ -12,25 +12,33 @@ import java.util.List;
 public class TransacaoController {
 
     private TransacaoService service;
-    private List<TransacaoRequest> listaTransacoes = new ArrayList<>();
+    private TransacaoRepository transacaoRepository;
 
-    public TransacaoController(TransacaoService service) {
+    public TransacaoController(TransacaoService service, TransacaoRepository transacaoRepository) {
         this.service = service;
+        this.transacaoRepository = transacaoRepository;
     }
 
     @PostMapping
     public ResponseEntity<TransacaoRequest> transacao(@RequestBody TransacaoRequest transacaoRequest){
         try{
             service.validadarTransacoes(transacaoRequest);
-            listaTransacoes.add(transacaoRequest);
+            transacaoRepository.salvaTransacao(transacaoRequest);
             return ResponseEntity.status(HttpStatus.CREATED)
                     .build();
         } catch (IllegalArgumentException e){
             return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).build();
+        } catch (Exception badresquest){
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         }
     }
     @GetMapping
-    public List<TransacaoRequest> listar(){
-        return listaTransacoes;
+    public List<TransacaoRequest> transacoes(){
+        return transacaoRepository.listar();
+    }
+    @DeleteMapping
+    public ResponseEntity<String> deletar(){
+        transacaoRepository.deletar();
+        return ResponseEntity.ok().build();
     }
 }
